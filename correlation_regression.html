@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<title>Correlation and Regression</title>
+<style>
+  :root { --g900:#0b3d2e; --g700:#12805c; --g500:#22b07d; --g300:#8fdcb8; --g100:#e3f6ec; --g50:#f2fbf6; --ink:#12302a; --mut:#5b7a6f; --acc:#f08a24; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Poppins', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif; background: linear-gradient(180deg, var(--g100) 0, var(--g50) 340px, #f7fcf9 100%); color: var(--ink); margin: 0; padding: 18px 14px 60px; line-height: 1.6; }
+  main { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; font-weight: 700; color: #fff; background: linear-gradient(120deg, var(--g900), var(--g700) 60%, var(--g500)); padding: 22px 22px; margin: 8px 0 12px; line-height: 1.3; border-radius: 16px; box-shadow: 0 6px 18px rgba(18,128,92,.25); }
+  .sub { color: var(--mut); font-size: 0.92rem; margin: 0 0 8px; }
+  .box { border: 1px solid var(--g300); border-top: 5px solid var(--g500); background: #fff; padding: 18px; margin: 22px 0; border-radius: 14px; box-shadow: 0 4px 14px rgba(18,128,92,.08); }
+  .box:nth-of-type(even) { border-top-color: var(--g700); }
+  .box h2 { font-size: 1.15rem; font-weight: 600; color: var(--g700); padding-bottom: 8px; margin: 0 0 14px; border-bottom: 2px dashed var(--g300); }
+  h3 { font-size: 0.98rem; font-weight: 600; color: var(--g900); margin: 20px 0 8px; }
+  label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--g700); margin: 14px 0 5px; }
+  select, input { width: 100%; border: 1.5px solid var(--g300); padding: 10px 12px; font-family: inherit; font-size: 0.92rem; background: var(--g50); color: var(--ink); border-radius: 10px; }
+  select:focus, input:focus { outline: none; border-color: var(--g500); box-shadow: 0 0 0 3px rgba(34,176,125,.2); }
+  button { background: linear-gradient(120deg, var(--g700), var(--g500)); color: #fff; border: none; padding: 11px 20px; font-family: inherit; font-weight: 600; font-size: 0.88rem; cursor: pointer; border-radius: 999px; box-shadow: 0 3px 8px rgba(18,128,92,.3); }
+  button:hover { filter: brightness(1.08); }
+  .row { margin-top: 18px; }
+  canvas { display: block; width: 100%; border: 1px solid var(--g300); background: var(--g50); border-radius: 10px; }
+  .cap { color: var(--mut); font-size: 0.8rem; margin: 6px 0 0; }
+  pre.report { border: 1px solid var(--g300); border-left: 5px solid var(--g500); padding: 12px; white-space: pre-wrap; word-break: break-word; font-family: 'JetBrains Mono', Consolas, 'Courier New', monospace; font-size: 0.78rem; line-height: 1.55; margin: 8px 0 0; background: var(--g50); border-radius: 10px; }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 0.8rem; margin: 10px 0; border: 1px solid var(--g300); border-radius: 10px; overflow: hidden; }
+  th, td { border-bottom: 1px solid var(--g100); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--g700); color: #fff; font-weight: 600; }
+  tr:nth-child(even) td { background: var(--g50); }
+  .wrap { overflow-x: auto; }
+  p, li { font-size: 0.93rem; }
+  strong { color: var(--g700); }
+  ul { padding-left: 20px; }
+  .eq { background: var(--g50); border-left: 4px solid var(--g500); border-radius: 8px; padding: 8px 14px; margin: 8px 0; font-size: 0.95rem; overflow-x: auto; }
+  pre.code { background: var(--g900); color: #d9f7e8; border-radius: 12px; padding: 14px 16px; font-family: 'JetBrains Mono', Consolas, 'Courier New', monospace; font-size: 0.78rem; line-height: 1.55; overflow-x: auto; margin: 10px 0; }
+  .two { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  @media (min-width: 760px) { .two { grid-template-columns: 1fr 1fr; gap: 16px; } }
+  .wrap td, .wrap th { white-space: nowrap; }
+  textarea { width: 100%; border: 1.5px solid var(--g300); padding: 10px 12px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.85rem; background: var(--g50); color: var(--ink); border-radius: 10px; resize: vertical; }
+  textarea:focus { outline: none; border-color: var(--g500); box-shadow: 0 0 0 3px rgba(34,176,125,.2); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Correlation and Regression: the Two Regression Lines</h1>
+<p class="sub">Pearson correlation, least squares solution for a and b, the two regression lines of any dataset (X, Y), the relation |r| = &radic;(b<sub>YX</sub> &middot; b<sub>XY</sub>), and the proof that independence implies uncorrelation.</p>
+
+<section class="box">
+  <h2>1. Data and question</h2>
+  <p>We have n pairs (x<sub>i</sub>, y<sub>i</sub>) of two numerical variables. Three questions: (1) how strong is the <em>linear</em> relationship between X and Y (correlation), (2) which line y = a + bx describes it best, and what is its relation with the correlation (regression), (3) what is the relation between correlation and independence.</p>
+  <p>The tool in Section 5 works with any dataset: I use five datasets already inside the page (two realistic examples, a perfect line, a dependent but uncorrelated set, and a simulated independent set) and the user can paste any other data.</p>
+</section>
+
+<section class="box">
+  <h2>2. Theory</h2>
+  <h3>Covariance and correlation</h3>
+  <p>For two random variables with finite variances, the <strong>covariance</strong> is Cov(X, Y) = E[(X &minus; &mu;<sub>X</sub>)(Y &minus; &mu;<sub>Y</sub>)] = E[XY] &minus; E[X]E[Y]. It is positive if X and Y tend to be above their means together, negative if one tends to be above when the other is below. Its size depends on the units, so we standardize it and obtain the <strong>correlation coefficient</strong></p>
+  <div class="eq">&rho; = Cov(X, Y) / (&sigma;<sub>X</sub> &sigma;<sub>Y</sub>).</div>
+  <p>For a sample, with x&#772; and y&#772; the means, we use S<sub>xx</sub> = &Sigma;(x<sub>i</sub> &minus; x&#772;)&sup2;, S<sub>yy</sub> = &Sigma;(y<sub>i</sub> &minus; y&#772;)&sup2;, S<sub>xy</sub> = &Sigma;(x<sub>i</sub> &minus; x&#772;)(y<sub>i</sub> &minus; y&#772;) and Pearson's coefficient</p>
+  <div class="eq">r = S<sub>xy</sub> / &radic;(S<sub>xx</sub> S<sub>yy</sub>) = Cov(x, y) / (s<sub>x</sub> s<sub>y</sub>).</div>
+  <p>(The factors 1/n or 1/(n&minus;1) cancel in the ratio.) <strong>Properties.</strong> &minus;1 &le; r &le; 1, by the Cauchy&ndash;Schwarz inequality: (&Sigma;u<sub>i</sub>v<sub>i</sub>)&sup2; &le; (&Sigma;u<sub>i</sub>&sup2;)(&Sigma;v<sub>i</sub>&sup2;) with u<sub>i</sub> = x<sub>i</sub> &minus; x&#772; and v<sub>i</sub> = y<sub>i</sub> &minus; y&#772;. Equality, |r| = 1, holds exactly when all points lie on a line. The sign of r is the direction of the relation, r is unchanged if X and Y are exchanged, and r does not change if we change units (X &rarr; cX + d with c &gt; 0; the sign changes if c &lt; 0). Correlation measures only <em>linear</em> association: r = 0 means no linear relation, not no relation.</p>
+
+  <h3>The regression problem and the solution for a and b</h3>
+  <p>We look for the line y = a + bx that predicts Y from X with the smallest total squared error. The error function is</p>
+  <div class="eq">S(a, b) = &Sigma;<sub>i</sub> (y<sub>i</sub> &minus; a &minus; b x<sub>i</sub>)&sup2;.</div>
+  <p>S is a quadratic function of (a, b), so it has a minimum where both partial derivatives are zero:</p>
+  <div class="eq">&part;S/&part;a = &minus;2 &Sigma;(y<sub>i</sub> &minus; a &minus; b x<sub>i</sub>) = 0, &nbsp; &part;S/&part;b = &minus;2 &Sigma;x<sub>i</sub>(y<sub>i</sub> &minus; a &minus; b x<sub>i</sub>) = 0.</div>
+  <p>These are the <strong>normal equations</strong>:</p>
+  <div class="eq">n a + (&Sigma;x<sub>i</sub>) b = &Sigma;y<sub>i</sub>, &nbsp;&nbsp; (&Sigma;x<sub>i</sub>) a + (&Sigma;x<sub>i</sub>&sup2;) b = &Sigma;x<sub>i</sub>y<sub>i</sub>.</div>
+  <p>The first equation, divided by n, gives y&#772; = a + b x&#772;, so <strong>a = y&#772; &minus; b x&#772;</strong>: the line passes through the point of the means. Substituting a in the second equation and using &Sigma;x<sub>i</sub>y<sub>i</sub> &minus; n x&#772; y&#772; = S<sub>xy</sub> and &Sigma;x<sub>i</sub>&sup2; &minus; n x&#772;&sup2; = S<sub>xx</sub> we get</p>
+  <div class="eq">b = S<sub>xy</sub> / S<sub>xx</sub> = r &middot; s<sub>y</sub> / s<sub>x</sub>, &nbsp;&nbsp; a = y&#772; &minus; b x&#772;.</div>
+  <p>It is a minimum and not a maximum: the Hessian matrix of S is 2 [[n, &Sigma;x<sub>i</sub>], [&Sigma;x<sub>i</sub>, &Sigma;x<sub>i</sub>&sup2;]], whose determinant is 4n S<sub>xx</sub> &gt; 0 (if the x<sub>i</sub> are not all equal) and whose diagonal entries are positive, so S is strictly convex. The minimum value is S<sub>min</sub> = S<sub>yy</sub>(1 &minus; r&sup2;), and therefore r&sup2; (the coefficient of determination) is the fraction of the variability of Y explained by the line.</p>
+
+  <h3>The two regression lines</h3>
+  <p>The roles of X and Y are not symmetric in regression. The line of Y on X minimizes the <em>vertical</em> errors. If we instead predict X from Y we minimize the <em>horizontal</em> errors and exchanging the letters in the solution gives a second line x = a&prime; + b&prime;y with</p>
+  <div class="eq">b<sub>YX</sub> = b = S<sub>xy</sub> / S<sub>xx</sub> = r s<sub>y</sub>/s<sub>x</sub>, &nbsp;&nbsp; b<sub>XY</sub> = b&prime; = S<sub>xy</sub> / S<sub>yy</sub> = r s<sub>x</sub>/s<sub>y</sub>.</div>
+  <p>Both lines pass through (x&#772;, y&#772;). Drawn in the same (x, y) plane, the first has slope b<sub>YX</sub> and the second has slope 1/b<sub>XY</sub> = s<sub>y</sub>/(r s<sub>x</sub>); the second is steeper than the first when |r| &lt; 1, and the two lines coincide only if |r| = 1. When r = 0 both slopes b are zero: the line of Y on X is horizontal and the line of X on Y is vertical.</p>
+
+  <h3>r as the geometric mean of the regression coefficients</h3>
+  <p>Multiplying the two coefficients,</p>
+  <div class="eq">b<sub>YX</sub> &middot; b<sub>XY</sub> = (S<sub>xy</sub>/S<sub>xx</sub>)(S<sub>xy</sub>/S<sub>yy</sub>) = S<sub>xy</sub>&sup2; / (S<sub>xx</sub> S<sub>yy</sub>) = r&sup2;.</div>
+  <p>Therefore |r| = &radic;(b<sub>YX</sub> &middot; b<sub>XY</sub>), that is, |r| is the <strong>geometric mean</strong> of the two regression coefficients. Both coefficients have the sign of S<sub>xy</sub>, hence the same sign as r, and r = +&radic;(b<sub>YX</sub> b<sub>XY</sub>) if they are positive and r = &minus;&radic;(b<sub>YX</sub> b<sub>XY</sub>) if they are negative. In particular b<sub>YX</sub> b<sub>XY</sub> &le; 1, so if one coefficient is greater than 1 in absolute value the other is less than 1. The arithmetic mean of their absolute values is at least as large as the geometric mean: (|b<sub>YX</sub>| + |b<sub>XY</sub>|)/2 &ge; |r|.</p>
+
+  <h3>Independence implies uncorrelation</h3>
+  <p><strong>Claim.</strong> If X and Y are independent and have finite variances, then Cov(X, Y) = 0, hence &rho; = 0 (when &sigma;<sub>X</sub>, &sigma;<sub>Y</sub> &gt; 0).</p>
+  <p><strong>Proof.</strong> Independence means that the joint law is the product of the marginal laws. For discrete variables, P(X = x, Y = y) = P(X = x)P(Y = y), so</p>
+  <div class="eq">E[XY] = &Sigma;<sub>x</sub>&Sigma;<sub>y</sub> x y P(X=x) P(Y=y) = (&Sigma;<sub>x</sub> x P(X=x)) (&Sigma;<sub>y</sub> y P(Y=y)) = E[X] E[Y].</div>
+  <p>For continuous variables with densities, f<sub>X,Y</sub>(x, y) = f<sub>X</sub>(x) f<sub>Y</sub>(y) and, by Fubini's theorem (the integrals are finite because E|X| and E|Y| are finite and the joint density is the product),</p>
+  <div class="eq">E[XY] = &int;&int; x y f<sub>X</sub>(x) f<sub>Y</sub>(y) dx dy = (&int; x f<sub>X</sub>(x) dx)(&int; y f<sub>Y</sub>(y) dy) = E[X] E[Y].</div>
+  <p>(In general, E[XY] = E[X]E[Y] for independent integrable variables follows by approximating with simple functions.) Then Cov(X, Y) = E[XY] &minus; E[X]E[Y] = 0, and &rho; = 0. &#9632;</p>
+  <p><strong>The converse is false.</strong> Let X be uniform on {&minus;2, &minus;1, 0, 1, 2} and Y = X&sup2;. Then E[X] = 0 and E[XY] = E[X&sup3;] = 0 (odd function, symmetric law), so Cov(X, Y) = 0 and X, Y are uncorrelated. But Y is a function of X, so they are as dependent as possible: P(Y = 4 | X = 2) = 1 while P(Y = 4) = 2/5. Uncorrelated only says that there is no <em>linear</em> relation. (There is an important exception: if (X, Y) is jointly normal, uncorrelated is equivalent to independent.) The preset &ldquo;y = x&sup2;&rdquo; of the tool shows this case with r = 0 exactly.</p>
+</section>
+
+<section class="box">
+  <h2>3. Code</h2>
+  <p>The function works for any two lists. It builds everything from the sums S<sub>xx</sub>, S<sub>yy</sub>, S<sub>xy</sub>, solves the normal equations directly as a 2&times;2 system as a second check, and verifies the relation between r and the two coefficients.</p>
+<pre class="code">import numpy as np
+
+def regression(x, y):
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    n = len(x)
+    xm, ym = x.mean(), y.mean()
+    Sxx = ((x - xm) ** 2).sum()
+    Syy = ((y - ym) ** 2).sum()
+    Sxy = ((x - xm) * (y - ym)).sum()
+    r = Sxy / np.sqrt(Sxx * Syy)                 # Pearson correlation
+    b_yx = Sxy / Sxx;  a_yx = ym - b_yx * xm     # line  y = a + b x
+    b_xy = Sxy / Syy;  a_xy = xm - b_xy * ym     # line  x = a' + b' y
+    # normal equations  [n, sum x; sum x, sum x^2] [a, b] = [sum y, sum xy]
+    A = np.array([[n, x.sum()], [x.sum(), (x ** 2).sum()]])
+    a2, b2 = np.linalg.solve(A, [y.sum(), (x * y).sum()])
+    gm = np.sign(Sxy) * np.sqrt(b_yx * b_xy)     # geometric mean with the sign
+    return dict(r=r, b_yx=b_yx, a_yx=a_yx, b_xy=b_xy, a_xy=a_xy,
+                check_normal=(a2 - a_yx, b2 - b_yx), geometric_mean=gm,
+                check_r=gm - r)</pre>
+  <p>I checked it against numpy.corrcoef and numpy.polyfit (for both lines, once with x and y exchanged) on all five datasets, and the differences are of order 10<sup>&minus;15</sup> or smaller.</p>
+</section>
+
+<section class="box">
+  <h2>4. Tool: correlation and the two regression lines</h2>
+  <label for="ds">Dataset</label>
+  <select id="ds">
+    <option value="hours">Study hours and exam score (10 students)</option>
+    <option value="ports">Open ports and vulnerabilities found (10 simulated servers)</option>
+    <option value="line">Perfect line y = 2x + 1</option>
+    <option value="square">Dependent but uncorrelated: y = x&sup2;</option>
+    <option value="indep">Independent simulated data (40 points)</option>
+    <option value="custom">My own data (paste below)</option>
+  </select>
+  <label for="txt">Data, one pair per line (x and y separated by a comma, a space or a tab)</label>
+  <textarea id="txt" rows="8"></textarea>
+  <div class="row"><button id="go">Compute</button></div>
+  <p class="cap" id="msg"></p>
+
+  <div id="out">
+    <h3>Scatter plot with the two regression lines</h3>
+    <canvas id="cv" role="img" aria-label="Scatter plot with the regression line of Y on X, the regression line of X on Y and the point of the means"></canvas>
+    <p class="cap"><span style="color:#12805c">&#9632;</span> line of Y on X (minimizes vertical errors) &nbsp; <span style="color:#f08a24">&#9632;</span> line of X on Y (minimizes horizontal errors) &nbsp; &#9670; point of the means.</p>
+    <h3>Result</h3>
+    <pre class="report" id="rep"></pre>
+  </div>
+</section>
+
+<section class="box">
+  <h2>5. Results for the five datasets</h2>
+  <div class="wrap"><table><tr><th>Dataset</th><th>n</th><th>r</th><th>Line of Y on X</th><th>b<sub>YX</sub></th><th>Line of X on Y</th><th>b<sub>XY</sub></th><th>b<sub>YX</sub>&middot;b<sub>XY</sub></th><th>r&sup2;</th><th>&radic;(b<sub>YX</sub>b<sub>XY</sub>)</th></tr>
+<tr><td>Study hours and exam score</td><td>10</td><td>0.9755</td><td>y = 44.8000 + 3.8545 x</td><td>3.8545</td><td>x = -10.7950 + 0.2469 y</td><td>0.2469</td><td>0.9517</td><td>0.9517</td><td>0.9755</td></tr>
+<tr><td>Open ports and vulnerabilities (simulated)</td><td>10</td><td>0.9641</td><td>y = -0.6685 + 0.6904 x</td><td>0.6904</td><td>x = 1.5000 + 1.3462 y</td><td>1.3462</td><td>0.9294</td><td>0.9294</td><td>0.9641</td></tr>
+<tr><td>Perfect line y = 2x + 1</td><td>8</td><td>1.0000</td><td>y = 1.0000 + 2.0000 x</td><td>2.0000</td><td>x = -0.5000 + 0.5000 y</td><td>0.5000</td><td>1.0000</td><td>1.0000</td><td>1.0000</td></tr>
+<tr><td>y = x&sup2; (dependent, uncorrelated)</td><td>9</td><td>0.000</td><td>y = 6.6667 + 0.000 x</td><td>0.000</td><td>x = 0.000 + 0.000 y</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td></tr>
+<tr><td>Independent simulated data</td><td>40</td><td>-0.1295</td><td>y = 110.5950 &minus; 0.2162 x</td><td>-0.2162</td><td>x = 53.8527 &minus; 0.0775 y</td><td>-0.0775</td><td>0.0168</td><td>0.0168</td><td>0.1295</td></tr>
+</table></div>
+  <p class="cap">b<sub>YX</sub> and b<sub>XY</sub> are the coefficients of the two regression lines. &radic;(b<sub>YX</sub> b<sub>XY</sub>) is taken with the sign of the coefficients. All numbers were computed with numpy and agree with the tool.</p>
+</section>
+
+<section class="box">
+  <h2>6. Interpretation</h2>
+  <ul>
+    <li><strong>Study hours.</strong> r = 0.976 is a strong positive linear relation. The line of score on hours has slope 3.85 points per hour. The line of hours on score has slope 0.247 hours per point, and its product with the first is r&sup2; = 0.952, so &radic;(b<sub>YX</sub>b<sub>XY</sub>) = 0.976 = r, as the theory says. The two lines are different but close, because |r| is near 1.</li>
+    <li><strong>Open ports.</strong> The relation is again positive and strong (r = 0.964), but this is simulated data, and a correlation between the number of open ports and the number of vulnerabilities is not a proof that opening a port <em>causes</em> a vulnerability: a larger and more complex server can have both.</li>
+    <li><strong>Perfect line.</strong> r = 1, b<sub>YX</sub> = 2 and b<sub>XY</sub> = 0.5, whose product is 1: the two lines are the same line, seen from the two axes.</li>
+    <li><strong>y = x&sup2;.</strong> r = 0 (up to rounding) although Y is a function of X. Both regression slopes are 0: the line of Y on X is horizontal at the mean, a bad description of a parabola. This is the example that shows that uncorrelated does not imply independent, while the opposite implication (proved in Section 2) is always true.</li>
+    <li><strong>Independent simulated data.</strong> Here the true correlation is 0 by construction, and the sample gives r = -0.13, not exactly 0: a sample correlation is a random number, and for n = 40 values of about &plusmn;0.3 are still compatible with independence (the 5% critical value is 0.31). This is why in practice r is accompanied by a test or an interval.</li>
+  </ul>
+  <h3>Remarks</h3>
+  <ul>
+    <li>The two lines are different because they answer two different prediction problems. In standard units the line of Y on X says z<sub>y</sub> = r z<sub>x</sub>: for |r| &lt; 1 the predicted value of Y is closer (in standard deviations) to its mean than the value of X is to its mean. This is the &ldquo;regression towards the mean&rdquo; that gave the method its name.</li>
+    <li>Pearson's r is sensitive to outliers and measures only linear association, so a scatter plot must always be looked at together with r.</li>
+    <li>Correlation does not imply causation, and the regression line describes association; it can be used for prediction inside the range of the data.</li>
+  </ul>
+</section>
+
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const PRE = {"hours": {"x": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "y": [48, 55, 53, 62, 66, 64, 73, 78, 76, 85]}, "ports": {"x": [2, 3, 5, 6, 8, 9, 11, 12, 14, 15], "y": [1, 2, 2, 4, 5, 4, 7, 8, 8, 11]}, "line": {"x": [0, 1, 2, 3, 4, 5, 6, 7], "y": [1, 3, 5, 7, 9, 11, 13, 15]}, "square": {"x": [-4, -3, -2, -1, 0, 1, 2, 3, 4], "y": [16, 9, 4, 1, 0, 1, 4, 9, 16]}, "indep": {"x": [50.0, 53.0, 47.3, 41.1, 45.5, 40.1, 50.6, 63.4, 45.1, 43.8, 54.9, 53.6, 51.1, 40.7, 49.7, 57.0, 36.6, 45.4, 31.0, 37.1, 31.6, 47.6, 37.3, 52.7, 51.6, 48.1, 24.8, 44.6, 49.5, 51.1, 34.7, 45.2, 40.2, 41.9, 60.6, 41.9, 49.7, 58.8, 44.2, 48.9], "y": [101.7, 101.0, 81.6, 101.1, 120.4, 76.8, 112.9, 101.8, 90.4, 130.0, 111.4, 82.0, 101.1, 108.7, 97.2, 110.2, 99.0, 110.0, 121.6, 89.9, 103.0, 93.1, 101.9, 82.2, 91.3, 97.1, 113.5, 117.2, 80.1, 88.1, 109.7, 70.1, 93.1, 98.5, 118.9, 110.3, 95.1, 94.5, 96.2, 122.9]}};
+function parse(txt) {
+  const xs = [], ys = [];
+  for (const line of txt.split(/\r?\n/)) {
+    const t = line.trim().replace(/;/g, ' ').replace(/,/g, ' ').replace(/\s+/g, ' ');
+    if (!t) continue;
+    const p = t.split(' ').map(Number);
+    if (p.length < 2 || p.slice(0, 2).some(v => !isFinite(v))) continue;   // skips headers and bad lines
+    xs.push(p[0]); ys.push(p[1]);
+  }
+  return [xs, ys];
+}
+const sum = a => a.reduce((s, v) => s + v, 0);
+function analyse(x, y) {
+  const n = x.length, xm = sum(x) / n, ym = sum(y) / n;
+  let Sxx = 0, Syy = 0, Sxy = 0;
+  for (let i = 0; i < n; i++) { const u = x[i] - xm, v = y[i] - ym; Sxx += u * u; Syy += v * v; Sxy += u * v; }
+  const r = Sxy / Math.sqrt(Sxx * Syy);
+  const byx = Sxy / Sxx, ayx = ym - byx * xm, bxy = Sxy / Syy, axy = xm - bxy * ym;
+  const sx = sum(x), sy = sum(y), sxx = sum(x.map(v => v * v)), sxy = sum(x.map((v, i) => v * y[i]));
+  const det = n * sxx - sx * sx;                       // normal equations solved by Cramer's rule
+  const a2 = (sy * sxx - sx * sxy) / det, b2 = (n * sxy - sx * sy) / det;
+  const gm = Math.sign(Sxy) * Math.sqrt(byx * bxy);
+  return { n, xm, ym, Sxx, Syy, Sxy, r, byx, ayx, bxy, axy, sx, sy, sxx, sxy, a2, b2, gm };
+}
+const f = (v, d = 4) => (Math.abs(v) < 5e-13 ? 0 : v).toFixed(d);
+const e = v => v.toExponential(1);
+
+function compute() {
+  let x, y;
+  const key = $('ds').value;
+  if (key === 'custom') [x, y] = parse($('txt').value); else { x = PRE[key].x; y = PRE[key].y; }
+  const msg = $('msg'), out = $('out');
+  if (x.length < 3) { msg.textContent = 'At least three valid pairs (x, y) are needed.'; out.style.display = 'none'; return; }
+  const A = analyse(x, y);
+  if (!(A.Sxx > 0) || !(A.Syy > 0)) { msg.textContent = 'x and y must not be constant: the correlation is not defined if one variable has zero variance.'; out.style.display = 'none'; return; }
+  msg.textContent = ''; out.style.display = '';
+  const L = [];
+  L.push('n = ' + A.n + '    mean x = ' + f(A.xm) + '    mean y = ' + f(A.ym));
+  L.push('Sxx = ' + f(A.Sxx) + '   Syy = ' + f(A.Syy) + '   Sxy = ' + f(A.Sxy));
+  L.push('sx = ' + f(Math.sqrt(A.Sxx / (A.n - 1))) + '   sy = ' + f(Math.sqrt(A.Syy / (A.n - 1))) + '   (divisor n-1)');
+  L.push('');
+  L.push('Correlation   r = Sxy / sqrt(Sxx Syy) = ' + f(A.r, 6) + '    r^2 = ' + f(A.r * A.r, 6));
+  L.push('');
+  L.push('Normal equations:  ' + A.n + ' a + ' + f(A.sx, 3) + ' b = ' + f(A.sy, 3) + '   and   ' + f(A.sx, 3) + ' a + ' + f(A.sxx, 3) + ' b = ' + f(A.sxy, 3));
+  L.push('  solved directly:   a = ' + f(A.a2, 6) + '   b = ' + f(A.b2, 6));
+  L.push('');
+  L.push('Line of Y on X:  y = ' + f(A.ayx, 4) + (A.byx < 0 ? ' - ' : ' + ') + f(Math.abs(A.byx), 4) + ' x      (b_YX = Sxy/Sxx = ' + f(A.byx, 6) + ')');
+  L.push('Line of X on Y:  x = ' + f(A.axy, 4) + (A.bxy < 0 ? ' - ' : ' + ') + f(Math.abs(A.bxy), 4) + ' y      (b_XY = Sxy/Syy = ' + f(A.bxy, 6) + ')');
+  L.push('');
+  L.push('b_YX * b_XY            = ' + f(A.byx * A.bxy, 6) + '    (r^2 = ' + f(A.r * A.r, 6) + ')');
+  L.push('sqrt(b_YX * b_XY)      = ' + f(Math.abs(A.gm), 6) + '    (|r|   = ' + f(Math.abs(A.r), 6) + ')');
+  L.push('difference |r| - sqrt  = ' + e(Math.abs(A.r) - Math.abs(A.gm)));
+  L.push(Math.abs(A.Sxy) < 1e-12 ? 'signs: b_YX = 0, b_XY = 0 and r = 0 (Sxy = 0)' : 'signs: b_YX ' + (A.byx > 0 ? '> 0' : '< 0') + ', b_XY ' + (A.bxy > 0 ? '> 0' : '< 0') + ', r ' + (A.r > 0 ? '> 0' : '< 0') + ' (all have the sign of Sxy)');
+  L.push('');
+  if (Math.abs(A.r) > 1 - 1e-9) L.push('|r| = 1: the points lie on a line, and the two regression lines coincide.');
+  else if (Math.abs(A.r) < 1e-9) L.push('r = 0: no linear relation. The two lines are horizontal (Y on X) and vertical (X on Y). This does NOT prove independence: look at the plot.');
+  else L.push('|r| < 1: the two regression lines are different and cross at the point of the means (' + f(A.xm, 3) + ', ' + f(A.ym, 3) + ').');
+  $('rep').textContent = L.join('\n');
+  draw(x, y, A);
+}
+
+function draw(x, y, A) {
+  const cv = $('cv'), dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = 340;
+  cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.fillStyle = '#f2fbf6'; c.fillRect(0, 0, w, h);
+  const Lm = 46, Rm = 12, T = 12, B = 34, pw = w - Lm - Rm, ph = h - T - B;
+  const pad = (a, b) => { const d = (b - a) || 1; return [a - 0.08 * d, b + 0.08 * d]; };
+  const [x0, x1] = pad(Math.min(...x), Math.max(...x)), [y0, y1] = pad(Math.min(...y), Math.max(...y));
+  const X = v => Lm + (v - x0) / (x1 - x0) * pw, Y = v => T + ph - (v - y0) / (y1 - y0) * ph;
+  c.font = '10px "Poppins","Segoe UI",sans-serif'; c.fillStyle = '#4d6b60'; c.strokeStyle = '#d4ece0'; c.lineWidth = 1;
+  const tick = (a, b, k) => { const out = [], s = (b - a) / k; for (let i = 0; i <= k; i++) out.push(a + i * s); return out; };
+  c.textAlign = 'right'; tick(y0, y1, 5).forEach(v => { c.beginPath(); c.moveTo(Lm, Y(v)); c.lineTo(w - Rm, Y(v)); c.stroke(); c.fillText(+v.toPrecision(3), Lm - 5, Y(v) + 3); });
+  c.textAlign = 'center'; tick(x0, x1, 6).forEach(v => { c.beginPath(); c.moveTo(X(v), T); c.lineTo(X(v), T + ph); c.stroke(); c.fillText(+v.toPrecision(3), X(v), h - B + 14); });
+  c.save(); c.beginPath(); c.rect(Lm, T, pw, ph); c.clip();
+  c.lineWidth = 2;
+  // Y on X: y = a + b x
+  c.strokeStyle = '#12805c'; c.beginPath(); c.moveTo(X(x0), Y(A.ayx + A.byx * x0)); c.lineTo(X(x1), Y(A.ayx + A.byx * x1)); c.stroke();
+  // X on Y: x = a' + b' y  ->  drawn through two values of y
+  c.strokeStyle = '#f08a24'; c.beginPath(); c.moveTo(X(A.axy + A.bxy * y0), Y(y0)); c.lineTo(X(A.axy + A.bxy * y1), Y(y1)); c.stroke();
+  c.fillStyle = 'rgba(11,61,46,.75)';
+  for (let i = 0; i < x.length; i++) { c.beginPath(); c.arc(X(x[i]), Y(y[i]), 3.4, 0, 6.2832); c.fill(); }
+  c.fillStyle = '#0b3d2e'; const mx = X(A.xm), my = Y(A.ym);
+  c.beginPath(); c.moveTo(mx, my - 7); c.lineTo(mx + 7, my); c.lineTo(mx, my + 7); c.lineTo(mx - 7, my); c.closePath(); c.fill();
+  c.restore();
+  c.strokeStyle = '#0b3d2e'; c.lineWidth = 1; c.beginPath(); c.moveTo(Lm, T); c.lineTo(Lm, T + ph); c.lineTo(w - Rm, T + ph); c.stroke();
+  c.fillStyle = '#0b3d2e'; c.textAlign = 'center'; c.fillText('x', Lm + pw / 2, h - 6);
+  c.save(); c.translate(11, T + ph / 2); c.rotate(-Math.PI / 2); c.fillText('y', 0, 0); c.restore();
+}
+
+function loadPreset() {
+  const key = $('ds').value;
+  if (key !== 'custom') $('txt').value = PRE[key].x.map((v, i) => v + ', ' + PRE[key].y[i]).join('\n');
+  $('txt').readOnly = key !== 'custom';
+  compute();
+}
+$('go').addEventListener('click', compute);
+$('ds').addEventListener('change', loadPreset);
+$('txt').addEventListener('input', () => { if ($('ds').value !== 'custom') { $('ds').value = 'custom'; $('txt').readOnly = false; } });
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(compute, 150); });
+loadPreset();
+</script>
+</body>
+</html>
